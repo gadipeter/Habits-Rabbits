@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Habits &amp; Rabbits">
+<meta name="theme-color" content="#15121c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Habits &amp; Rabbits</title>
+<meta name="claude:search" content="Habits &amp; Rabbits: אפליקציית מעקב הרגלים בעברית במצב כהה שבה כל הרגל שבוצע מכניס כסף לקופה. כוללת טיימר רצף של זמן בלי טלפון ששואל לפני שוברים את הרצף, כפתורי סימון להרגלים, יתרת קופה, משיכות והיסטוריה שבועית. דומה למעקב הרגלים או לקופת תגמולים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15121c;--panel:#1f1a29;--line:#2e2740;--ink:#f3eef8;--mute:#a69cb8;--acc:#ff6b4a;--cash:#3ec7b0;--cashd:#16443d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h2{font-size:20px;margin:28px 0 12px}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 8px}
+header h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+.wallet{background:var(--cashd);color:var(--cash);border-radius:16px;padding:8px 14px;text-align:center;line-height:1.15}
+.wallet b{display:block;font-size:26px}
+.wallet span{font-size:13px}
+.gear{background:var(--panel);width:44px;font-size:20px}
+</style>
+<header>
+  <h1 dir="ltr">Habits &amp; Rabbits</h1>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="wallet" id="walletBtn" aria-label="הקופה"><b id="walletAmt">₪0</b><span>בקופה</span></button>
+    <button class="gear" id="setBtn" aria-label="הגדרות">⚙</button>
+  </div>
+</header>
+
+<style>
+.kids{background:var(--panel);border-radius:24px;padding:20px;text-align:center;margin-top:8px}
+.kids h2{margin:0 0 4px;font-size:22px}
+.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:12px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bgc{stroke:var(--line)}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
+.ring .time{font-size:clamp(40px,12vw,56px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;direction:ltr}
+.ring .earn{color:var(--cash);font-weight:700;font-size:20px}
+.kidsT{display:inline-flex;align-items:center;gap:10px;background:var(--bg);padding:8px 18px;border-radius:99px;margin-bottom:12px;font-weight:500}
+.kidsT .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--mute)}
+.kidsT[aria-pressed=true]{background:var(--cashd);color:var(--cash)}
+.kidsT[aria-pressed=true] .dot{border-color:var(--cash);background:var(--cash)}
+.big{width:100%;font-size:20px;font-weight:700;padding:14px;background:var(--acc);color:#1a0d08}
+.big.stop{background:var(--line);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{background:var(--bg);border-radius:14px;padding:8px 4px}
+.stats b{display:block;font-size:20px}
+.stats span{font-size:13px;color:var(--mute)}
+</style>
+<section class="kids" aria-labelledby="kh">
+  <h2 id="kh">זמן בלי טלפון</h2>
+  <div class="mute" id="kidsHint">מתחילים, נועלים את המסך ומניחים את הטלפון בצד</div>
+  <div class="ring">
+    <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+    <div class="c"><div class="time" id="clock">0:00</div><div class="earn" id="sessEarn">₪0</div><div class="mute" id="nextBlock"></div></div>
+  </div>
+  <button class="kidsT" id="kidsT" aria-pressed="false"><span class="dot"></span><span id="kidsTxt">עם הילדים</span></button>
+  <button class="big" id="sessBtn">מתחילים רצף</button>
+  <div class="stats">
+    <div><b id="stToday">0</b><span>דקות היום</span></div>
+    <div><b id="stBest">0</b><span>הרצף הארוך</span></div>
+    <div><b id="stHolds">0</b><span>פעמים שהתאפקת</span></div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.h{background:var(--panel);text-align:start;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:96px;position:relative;transition:transform .12s}
+.h:active{transform:scale(.97)}
+.h .n{font-weight:500;line-height:1.25}
+.h .a{color:var(--cash);font-weight:700;margin-top:auto}
+.h .cnt{position:absolute;top:10px;inset-inline-end:10px;background:var(--cash);color:#08201c;border-radius:99px;font-size:13px;font-weight:700;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px}
+.h.flash{background:var(--cashd)}
+</style>
+<h2>סימנתי שעשיתי</h2>
+<div class="grid" id="habits"></div>
+
+<style>
+.week{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.row b{text-align:end;color:var(--cash)}
+.weekTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.weekTop b{font-size:24px;color:var(--cash)}
+</style>
+<h2>השבוע</h2>
+<div class="weekTop"><span class="mute">נכנס לקופה מיום ראשון</span><b id="weekSum">₪0</b></div>
+<div class="week" id="week" style="margin-top:10px"></div>
+
+<style>
+.log{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.log li{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:8px 12px;font-size:15px}
+.log .t{color:var(--mute);font-size:13px;direction:ltr;flex:none}
+.log .x{flex:1}
+.log .m{font-weight:700;color:var(--cash);direction:ltr}
+.log .m.out{color:var(--acc)}
+.log button{background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:13px}
+</style>
+<h2>אחרונים</h2>
+<ul class="log" id="log"></ul>
+<p class="mute" id="syncNote" style="margin-top:24px"></p>
+
+</main>
+
+<style>
+dialog{border:0;border-radius:22px;background:var(--panel);color:var(--ink);padding:22px;width:min(92vw,440px)}
+dialog::backdrop{background:#0009}
+dialog h3{margin:0 0 8px;font-size:24px;line-height:1.15}
+dialog .btns{display:grid;gap:8px;margin-top:16px}
+.allow{display:flex;flex-wrap:wrap;gap:8px}.allow button{flex:1 1 40%;background:var(--bg);border:1px solid var(--line);font-weight:500}
+dialog input{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+dialog label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.sec{background:var(--line);color:var(--ink)}
+.cashb{background:var(--cash);color:#08201c;font-weight:700}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 5em 44px;gap:6px;margin-top:6px}
+.hrow button{background:var(--bg);color:var(--mute)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bigtime{font-size:44px;font-weight:800;text-align:center;direction:ltr;margin:8px 0;color:var(--acc)}
+</style>
+
+<dialog id="dBreak">
+  <h3>בטוח שאתה רוצה לשבור את הרצף?</h3>
+  <div class="bigtime" id="brTime"></div>
+  <p class="mute" id="brText" style="text-align:center;margin:0"></p>
+  <div class="btns">
+    <button class="cashb" id="brKeep">לא, חוזר לילדים</button>
+    <div class="mute" style="margin-top:6px">או שזה היה שימוש מותר, והרצף ממשיך:</div>
+    <div class="allow" id="brAllowed"></div>
+    <button class="sec" id="brStop">כן, אני צריך את הטלפון</button>
+  </div>
+</dialog>
+
+<dialog id="dWallet">
+  <h3>הקופה</h3>
+  <p class="mute" style="margin:0">משכת מהקופה לפרס? רשום כמה ועל מה.</p>
+  <label for="wAmt">סכום (₪)</label><input id="wAmt" type="number" inputmode="decimal" min="0">
+  <label for="wNote">על מה</label><input id="wNote" type="text" placeholder="למשל: ספר חדש">
+  <div class="btns"><button class="cashb" id="wSave">משכתי מהקופה</button><button class="sec" id="wClose">סגור</button></div>
+</dialog>
+
+<dialog id="dSet">
+  <h3>הגדרות</h3>
+  <label>זמן בלי טלפון</label>
+  <div class="pair">
+    <div><label for="sRate">₪ לכל בלוק</label><input id="sRate" type="number" inputmode="decimal" min="0"></div>
+    <div><label for="sBlock">דקות בבלוק</label><input id="sBlock" type="number" inputmode="numeric" min="1"></div>
+    <div><label for="sKb">בונוס ילדים לבלוק</label><input id="sKb" type="number" inputmode="decimal" min="0"></div>
+    <div><label for="sHold">₪ על התאפקות</label><input id="sHold" type="number" inputmode="decimal" min="0"></div>
+  </div>
+  <label for="sAl">שימושים מותרים שלא שוברים רצף (מופרדים בפסיק)</label><input id="sAl" type="text">
+  <label for="sThr">לשאול "בטוח?" רק אחרי (דקות)</label><input id="sThr" type="number" inputmode="numeric" min="0">
+  <label>הרגלים וכמה כל אחד שווה (₪)</label>
+  <div id="sHabits"></div>
+  <button class="sec" id="sAdd" style="width:100%;margin-top:8px">+ הרגל חדש</button>
+  <label>גיבוי והעברה בין מכשירים</label>
+  <div class="pair"><button class="sec" id="bkCopy">העתק גיבוי</button><button class="sec" id="bkLoad">שחזר מגיבוי</button></div>
+  <textarea id="bkTxt" rows="3" placeholder="הדבק כאן גיבוי ולחץ שחזר" style="width:100%;margin-top:8px;font:14px monospace;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px"></textarea>
+  <div class="mute" id="bkMsg"></div>
+  <div class="btns"><button class="cashb" id="sSave">שמור</button><button class="sec" id="sClose">ביטול</button></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const money=n=>'₪'+(Math.round(n*10)/10).toLocaleString('he-IL');
+const KEY='habitsBank.v1';
+const DEF={v:1,u:0,wallet:0,rate:2,block:15,kb:2,hold:1,allowed:['שיחה נכנסת','ספוטיפיי','Pro Metronome','ווייז','מצלמה'],av:2,thr:10,best:0,session:null,log:[],habits:[
+ {id:'med',name:'מדיטציה',amt:5},{id:'pages',name:'דפי בוקר',amt:5},
+ {id:'fit',name:'כושר',amt:10},{id:'home',name:'סידור הבית (15 דק׳)',amt:5},
+ {id:'couch',name:'קמתי מהספה ועשיתי משהו',amt:3},{id:'bureau',name:'משימה בירוקרטית',amt:15},
+ {id:'create',name:'זמן יצירה',amt:8},{id:'proj',name:'סיימתי פרויקט',amt:50}]};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.habits)S=structuredClone(DEF);
+
+let db=null,docRef=null,saving=false,pend=false,timer=null;
+function save(){
+  S.u=Date.now();
+  if(S.log.length>500)S.log=S.log.slice(-500);
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(timer);timer=setTimeout(push,500);
+}
+async function push(){
+  if(!docRef)return;
+  if(saving){pend=true;return}
+  saving=true;
+  try{await docRef.set(JSON.parse(JSON.stringify(S)));$('syncNote').textContent='נשמר בחשבון שלך, זמין מכל מכשיר.'}
+  catch(e){$('syncNote').textContent='נשמר רק במכשיר הזה כרגע.'}
+  saving=false;if(pend){pend=false;push()}
+}
+
+const now=()=>Date.now();
+const dayStart=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+const weekStart=()=>{const d=new Date();return dayStart(new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()))};
+const hm=t=>{const d=new Date(t);return d.toLocaleDateString('he-IL',{weekday:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+
+function addLog(e){e.id=uid();e.t=e.t||now();S.log.push(e);S.wallet+=e.amt}
+
+function renderHabits(){
+  const ds=dayStart();
+  $('habits').innerHTML=S.habits.map(h=>{
+    const c=S.log.filter(e=>e.hid===h.id&&e.t>=ds).length;
+    return `<button class="h" data-h="${esc(h.id)}"><span class="n">${esc(h.name)}</span><span class="a">+${money(h.amt)}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('');
+}
+function renderWeek(){
+  const ws=weekStart(),L=S.log.filter(e=>e.t>=ws&&e.amt>0);
+  const rows=[{id:'phone',name:'בלי טלפון'},{id:'kids',name:'מזה עם הילדים'},...S.habits].map(h=>({name:h.name,sum:L.filter(e=>(h.id==='phone'?e.type!=='habit':h.id==='kids'?e.kids:e.hid===h.id)).reduce((a,e)=>a+e.amt,0)})).filter(r=>r.sum>0);
+  const mx=Math.max(1,...rows.map(r=>r.sum));
+  $('weekSum').textContent=money(L.reduce((a,e)=>a+e.amt,0));
+  $('week').innerHTML=rows.length?rows.map(r=>`<div class="row"><span>${esc(r.name)}</span><div class="bar"><i style="width:${r.sum/mx*100}%"></i></div><b>${money(r.sum)}</b></div>`).join(''):'<p class="mute" style="margin:0">עוד לא נכנס כלום השבוע. הסימון הראשון כבר ישנה את זה.</p>';
+}
+function renderLog(){
+  const L=S.log.slice(-15).reverse();
+  $('log').innerHTML=L.length?L.map(e=>`<li><span class="t">${hm(e.t)}</span><span class="x">${esc(e.name)}</span><span class="m ${e.amt<0?'out':''}">${e.amt<0?'−'+money(-e.amt):'+'+money(e.amt)}</span><button data-undo="${esc(e.id)}" aria-label="בטל">בטל</button></li>`).join(''):'<li class="mute">כאן יופיעו הסימונים שלך</li>';
+}
+function renderStats(){
+  const ds=dayStart();
+  const today=S.log.filter(e=>e.t>=ds&&e.mins).reduce((a,e)=>a+e.mins,0)+(S.session?Math.floor((now()-S.session.start)/60000):0);
+  $('stToday').textContent=today;
+  $('stBest').textContent=S.best;
+  $('stHolds').textContent=S.log.filter(e=>e.type==='hold'&&e.t>=ds).length;
+}
+function renderAll(){$('walletAmt').textContent=money(S.wallet);renderHabits();renderWeek();renderLog();renderStats();tick()}
+
+if(S.kb==null)S.kb=2;
+if(!Array.isArray(S.allowed))S.allowed=[];
+if(!(S.av>=2)){for(const a of ['שיחה נכנסת','ספוטיפיי','Pro Metronome','ווייז','מצלמה'])if(!S.allowed.includes(a))S.allowed.push(a);S.av=2}
+let kidsNext=false;
+const perBlock=()=>S.rate+((S.session?S.session.kids:kidsNext)?S.kb:0);
+function sessEarn(sec){return Math.floor(sec/60/S.block)*perBlock()}
+function drawKids(){const on=S.session?!!S.session.kids:kidsNext;$('kidsT').setAttribute('aria-pressed',on);$('kidsTxt').textContent=on?`עם הילדים: בונוס +${money(S.kb)} לבלוק`:'עם הילדים?'}
+function tick(){
+  const s=S.session;
+  if(!s){$('clock').textContent='0:00';$('sessEarn').textContent=money(0);$('arc').style.strokeDashoffset=326.7;$('nextBlock').textContent=`${money(perBlock())} על כל ${S.block} דקות`;drawKids();$('sessBtn').textContent='מתחילים רצף';$('sessBtn').className='big';$('kidsHint').textContent='מתחילים, נועלים את המסך ומניחים את הטלפון בצד';return}
+  drawKids();
+  const sec=(now()-s.start)/1000,bl=S.block*60,into=sec%bl;
+  $('clock').textContent=fmt(sec);
+  $('sessEarn').textContent=money(sessEarn(sec));
+  $('arc').style.strokeDashoffset=326.7*(1-into/bl);
+  $('nextBlock').textContent=`עוד ${Math.ceil((bl-into)/60)} דק׳ ל־+${money(perBlock())}`;
+  $('sessBtn').textContent='סיים את הרצף';$('sessBtn').className='big stop';
+  $('kidsHint').textContent='הרצף רץ. נעל את המסך, הטלפון ישאל אותך כשתחזור.';
+}
+setInterval(()=>{if(S.session&&!document.hidden)tick()},1000);
+
+function startSess(){S.session={start:now(),kids:kidsNext};save();renderAll()}
+function endSess(){
+  const s=S.session;if(!s)return;
+  const sec=(now()-s.start)/1000,mins=Math.floor(sec/60),earn=sessEarn(sec);
+  if(mins>0)addLog({type:'phone',kids:!!s.kids,name:`${mins} דק׳ בלי טלפון`+(s.kids?' עם הילדים':''),mins,amt:earn});
+  kidsNext=!!s.kids;
+  S.best=Math.max(S.best,mins);S.session=null;save();renderAll();
+}
+function checkReturn(){
+  if(!S.session||$('dBreak').open)return;
+  const sec=(now()-S.session.start)/1000;
+  if(sec<S.thr*60){tick();return}
+  $('brTime').textContent=fmt(sec);
+  const nxt=S.block*60-sec%(S.block*60);
+  $('brText').textContent=`צברת ${money(sessEarn(sec))} ברצף הזה. עוד ${Math.ceil(nxt/60)} דק׳ ותקבל עוד ${money(perBlock())}.`+(S.hold?` התאפקות שווה +${money(S.hold)}.`:'');
+  $('brAllowed').innerHTML=S.allowed.map((a,i)=>`<button data-al="${i}">${esc(a)}</button>`).join('');
+  $('dBreak').showModal();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReturn()});
+window.addEventListener('pageshow',checkReturn);
+
+$('kidsT').onclick=()=>{if(S.session){S.session.kids=!S.session.kids;save()}else kidsNext=!kidsNext;tick()};
+$('sessBtn').onclick=()=>S.session?endSess():startSess();
+$('brKeep').onclick=()=>{if(S.hold)addLog({type:'hold',name:'התאפקתי מהטלפון',amt:S.hold});else S.log.push({id:uid(),t:now(),type:'hold',name:'התאפקתי מהטלפון',amt:0});save();$('dBreak').close();renderAll()};
+$('brAllowed').onclick=e=>{const b=e.target.closest('[data-al]');if(!b)return;S.session.ok=(S.session.ok||0)+1;save();$('dBreak').close();tick()};
+$('brStop').onclick=()=>{$('dBreak').close();endSess()};
+$('dBreak').addEventListener('cancel',e=>e.preventDefault());
+
+$('habits').onclick=e=>{
+  const b=e.target.closest('[data-h]');if(!b)return;
+  const h=S.habits.find(x=>x.id===b.dataset.h);if(!h)return;
+  addLog({type:'habit',hid:h.id,name:h.name,amt:h.amt});save();renderAll();
+  const nb=$('habits').querySelector(`[data-h="${CSS.escape(h.id)}"]`);if(nb){nb.classList.add('flash');setTimeout(()=>nb.classList.remove('flash'),500)}
+};
+$('log').onclick=e=>{
+  const b=e.target.closest('[data-undo]');if(!b)return;
+  const i=S.log.findIndex(x=>x.id===b.dataset.undo);if(i<0)return;
+  S.wallet-=S.log[i].amt;S.log.splice(i,1);save();renderAll();
+};
+
+$('walletBtn').onclick=()=>{$('wAmt').value='';$('wNote').value='';$('dWallet').showModal()};
+$('wClose').onclick=()=>$('dWallet').close();
+$('wSave').onclick=()=>{const a=parseFloat($('wAmt').value);if(!(a>0))return $('wAmt').focus();addLog({type:'out',name:'משיכה: '+($('wNote').value.trim()||'פרס'),amt:-a});save();$('dWallet').close();renderAll()};
+
+let draft=[];
+function drawSet(){$('sHabits').innerHTML=draft.map((h,i)=>`<div class="hrow"><input data-i="${i}" data-k="name" value="${esc(h.name)}" aria-label="שם ההרגל"><input data-i="${i}" data-k="amt" type="number" inputmode="decimal" value="${esc(h.amt)}" aria-label="סכום"><button data-del="${i}" aria-label="מחק">✕</button></div>`).join('')}
+$('setBtn').onclick=()=>{draft=structuredClone(S.habits);$('sRate').value=S.rate;$('sBlock').value=S.block;$('sHold').value=S.hold;$('sAl').value=S.allowed.join(', ');$('sKb').value=S.kb;$('sThr').value=S.thr;drawSet();$('dSet').showModal()};
+$('sHabits').oninput=e=>{const t=e.target;if(t.dataset.i==null)return;draft[t.dataset.i][t.dataset.k]=t.dataset.k==='amt'?(parseFloat(t.value)||0):t.value};
+$('sHabits').onclick=e=>{const b=e.target.closest('[data-del]');if(b){draft.splice(+b.dataset.del,1);drawSet()}};
+$('sAdd').onclick=()=>{draft.push({id:uid(),name:'',amt:5});drawSet();const ins=$('sHabits').querySelectorAll('input[data-k=name]');ins[ins.length-1].focus()};
+$('bkCopy').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='הגיבוי הועתק. הדבק אותו בגרסה השנייה.'}catch(e){$('bkTxt').value=t;$('bkTxt').select();$('bkMsg').textContent='לא הצלחתי להעתיק אוטומטית, הגיבוי מסומן בתיבה: העתק אותו ידנית.'}};
+$('bkLoad').onclick=()=>{try{const r=JSON.parse($('bkTxt').value);if(!r||!Array.isArray(r.habits)||!Array.isArray(r.log))throw 0;S=r;save();$('dSet').close();renderAll()}catch(e){$('bkMsg').textContent='זה לא נראה כמו גיבוי תקין.'}};
+$('sClose').onclick=()=>$('dSet').close();
+$('sSave').onclick=()=>{
+  S.habits=draft.filter(h=>h.name.trim()).map(h=>({id:h.id,name:h.name.trim(),amt:Math.max(0,+h.amt||0)}));
+  const n=(id,d,min)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=min?v:d};
+  S.rate=n('sRate',S.rate,0);S.block=Math.round(n('sBlock',S.block,1));S.hold=n('sHold',S.hold,0);S.allowed=$('sAl').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);S.kb=n('sKb',S.kb,0);S.thr=n('sThr',S.thr,0);
+  save();$('dSet').close();renderAll();
+};
+
+renderAll();
+checkReturn();
+
+(async()=>{
+  try{
+    const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    if(!d||!u){$('syncNote').textContent='נשמר במכשיר הזה.';return}
+    const id=await u.id();db=d;
+    const ref=db.doc('data/users/'+id+'/state');
+    ref.onSnapshot(snap=>{
+      if(snap.metadata&&snap.metadata.fromCache)return;
+      docRef=ref;
+      if(snap.exists){const r=snap.data();if(r&&r.u>S.u){S=structuredClone(r);if(!(S.av>=2)){for(const a of ['שיחה נכנסת','ספוטיפיי','Pro Metronome','ווייז','מצלמה'])if(!S.allowed?.includes(a))(S.allowed=S.allowed||[]).push(a);S.av=2}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll();checkReturn()}else if(r&&r.u<S.u)push()}
+      else if(S.u)push();
+      $('syncNote').textContent='נשמר בחשבון שלך, זמין מכל מכשיר.';
+    },()=>{$('syncNote').textContent='נשמר במכשיר הזה.'});
+  }catch(e){$('syncNote').textContent='נשמר במכשיר הזה.'}
+})();
+}
+</script>
+</body>
+</html>
